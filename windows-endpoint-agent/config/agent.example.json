@@ -1,0 +1,36 @@
+{
+  "AgentVersion": "0.1.20",
+  "CentralApiUrl": "https://<CENTRAL-HOST>",
+  "ObservationPath": "/api/v1/endpoint-observations",
+  "ScheduleEndpointPath": "/api/v1/endpoint-schedules",
+  "RemediationPullPath": "/api/v1/endpoint-remediation/pull",
+  "RemediationResultPath": "/api/v1/endpoint-remediation/{commandId}/result",
+  "ReportScheduleSlotMilliseconds": null,
+  "ReportScheduleWindowMilliseconds": 300000,
+  "TokenPath": "C:\\ProgramData\\WindowsEndpointAgent\\token.bin",
+  "SpoolPath": "C:\\ProgramData\\WindowsEndpointAgent\\spool",
+  "LogPath": "C:\\ProgramData\\WindowsEndpointAgent\\logs\\agent.log",
+  "RequiredFirewallRules": [],
+  "ZabbixAgentExecutablePath": "C:\\Program Files\\Zabbix Agent\\zabbix_agentd.exe",
+  "QualysRegistryPaths": [
+    "HKLM:\\SOFTWARE\\Qualys\\QualysAgent",
+    "HKLM:\\SOFTWARE\\WOW6432Node\\Qualys\\QualysAgent"
+  ],
+  "QualysDisplayNamePattern": "Qualys",
+  "RequireDefaultGateway": false,
+  "AllowedDnsServers": [],
+  "WindowsServices": [
+    {
+      "AttributePrefix": "WinLogBeat",
+      "ServiceName": "winlogbeat"
+    },
+    {
+      "AttributePrefix": "ZabbixAgent",
+      "ServiceName": "Zabbix Agent"
+    },
+    {
+      "AttributePrefix": "ZabbixAgent2",
+      "ServiceName": "zabbix_agent2"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "targetFqdn": "example.server.example.com",
+  "revision": 1,
+  "description": "Example endpoint baseline. Copy and rename this file to the endpoint FQDN before deployment.",
+  "enforcementMode": "ManualApproval",
+  "attributes": {
+    "firewall.profile.domain.enabled": {
+      "type": "boolean",
+      "value": true
+    },
+    "firewall.profile.private.enabled": {
+      "type": "boolean",
+      "value": true
+    },
+    "firewall.profile.public.enabled": {
+      "type": "boolean",
+      "value": true
+    },
+    "firewall.required_rules.missing": {
+      "type": "json",
+      "value": []
+    },
+    "network.default_gateway.present": {
+      "type": "boolean",
+      "value": true
+    },
+    "network.dns.servers": {
+      "type": "json",
+      "value": [
+        "192.0.2.10",
+        "192.0.2.11",
+        "192.0.2.12"
+      ]
+    },
+    "software.qualys.agent.version": {
+      "type": "string",
+      "value": "6.4.1.22"
+    },
+    "software.zabbix.agent.version": {
+      "type": "string",
+      "value": "7.0.23"
+    },
+    "WinLogBeat.Status": {
+      "type": "string",
+      "value": "Running"
+    },
+    "WinLogBeat.StartupType": {
+      "type": "string",
+      "value": "Automatic (Delayed Start)"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# Build and test output
+**/bin/
+**/obj/
+**/artifacts/
+**/publish/
+**/node_modules/
+**/test-results/
+**/playwright-report/
+**/__pycache__/
+*.py[cod]
+
+# Local settings and credentials
+**/appsettings.Local.json
+**/appsettings.Production.json
+**/agent.json
+**/token.bin
+**/.env
+**/.env.*
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+**/*.kdbx
+
+# Runtime data
+**/logs/
+**/spool/
+*.log
+*.bak
+*.dump
+*.mdf
+*.ldf
+*.sqlite
+*.db
+
+# Editor and OS files
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+appsettings.Local.json
+appsettings.Production.json
+*.pfx
+*.cer
+node_modules/
+playwright-report/
+test-results/

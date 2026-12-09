@@ -1,0 +1,11 @@
+{
+  "name": "central-policy-dashboard-tests",
+  "private": true,
+  "scripts": {
+    "check:dashboard": "node --check src/CentralPolicy.Api/wwwroot/dashboard/app.js",
+    "test:ui": "node --test tests/dashboard-access-ui.test.cjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1"
+  }
+}

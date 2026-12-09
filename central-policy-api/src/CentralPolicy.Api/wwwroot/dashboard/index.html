@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ExampleOrg Central Policy Dashboard</title>
+  <link rel="stylesheet" href="/dashboard/styles.css?v=20261030-application-versions">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/dashboard/" aria-label="ExampleOrg Central Policy Dashboard">
+        <span class="brand-mark">CP</span>
+        <span>
+          <strong>ExampleOrg Central Policy Dashboard</strong>
+        </span>
+      </a>
+      <nav aria-label="Nawigacja">
+          <button class="nav-link home-link" data-home="true">Strona główna</button>
+          <button class="nav-link active" data-target="overview-section">Przegląd</button>
+        <button class="nav-link" data-target="nodes-section">Serwery</button>
+        <button class="nav-link" data-target="search-section">Wyszukiwanie</button>
+        <button class="nav-link" data-target="drifts-section">Drifty konfiguracji</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="health-dot" id="health-dot"></span>
+        <span id="health-label">Sprawdzanie API...</span>
+        <span class="health-dot" id="advisory-dot" title="Sprawdzanie gotowości vLLM"></span>
+        <span id="advisory-label">vLLM: sprawdzanie...</span>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h1>Stan infrastruktury Windows</h1>
+          <p>Centralny panel obserwacji i statusów</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="user-badge" id="current-user">Logowanie domenowe...</span>
+          <button class="button secondary" id="refresh-button">Odśwież</button>
+          <button class="button secondary hidden" id="settings-button" type="button"
+            aria-haspopup="dialog" aria-controls="settings-dialog">Ustawienia</button>
+        </div>
+      </header>
+
+      <div class="alert hidden" id="error-alert" role="alert"></div>
+
+      <section id="overview-section" class="page-section">
+        <div class="section-heading">
+          <div>
+            <h2>Przegląd floty</h2>
+            <p id="generated-at">Ładowanie danych...</p>
+          </div>
+          <span class="refresh-label">Automatyczne odświeżanie: <strong id="refresh-countdown">30</strong>s</span>
+        </div>
+
+        <div class="status-grid">
+          <button class="status-card total" data-status="all">
+            <span>Wszystkie</span>
+            <strong id="count-total">—</strong>
+            <small>Zarejestrowane serwery</small>
+          </button>
+          <button class="status-card healthy" data-status="healthy">
+            <span>Healthy</span>
+            <strong id="count-healthy">—</strong>
+            <small>Wszystkie kontrole Pass</small>
+          </button>
+          <button class="status-card failed" data-status="failed">
+            <span>Failed</span>
+            <strong id="count-failed">—</strong>
+            <small>Co najmniej jedna kontrola nie przeszła</small>
+          </button>
+          <button class="status-card unreported" data-status="unreported">
+            <span>Unreported</span>
+            <strong id="count-unreported">—</strong>
+            <small id="unreported-threshold">Brak raportu</small>
+          </button>
+        </div>
+
+        <div class="overview-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Raporty z ostatnich 8 dni</h3>
+                <p>Liczba odebranych obserwacji</p>
+              </div>
+            </div>
+            <div class="bar-chart" id="daily-chart" aria-label="Raporty dzienne"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Wymagają uwagi</h3>
+                <p>Failed i unreported</p>
+              </div>
+            </div>
+            <div class="attention-list" id="attention-list"></div>
+          </article>
+        </div>
+
+        <article class="panel table-panel overview-nodes-panel" id="overview-nodes-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Serwery według statusu</h3>
+              <p>Lista endpointów zgodna z wybranym kaflem</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Status</th><th>Serwer</th><th>Ostatni raport</th><th>Agent</th><th>Kontrole</th><th></th></tr>
+              </thead>
+              <tbody id="overview-nodes-table"></tbody>
+            </table>
+          </div>
+          <div class="empty-state hidden" id="overview-nodes-empty">Brak serwerów dla wybranego statusu.</div>
+        </article>
+      </section>
+
+      <section id="search-section" class="page-section">
+        <div class="section-heading">
+          <div>
+            <h2>Wyszukiwanie</h2>
+            <p>Endpointy zawierające nazwę lub atrybut pasujący do szukanej frazy</p>
+          </div>
+        </div>
+        <div class="search-panel panel">
+          <label class="search-field">
+            <span>Fragment nazwy endpointa lub atrybutu</span>
+            <input id="attribute-search" type="search" placeholder="np. demo-endpoint-08.example.invalid, WinLogBeat.Status...">
+          </label>
+          <span class="subtle" id="search-count">Wpisz frazę, aby rozpocząć wyszukiwanie.</span>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Endpoint</th><th>Status</th><th>Dopasowane atrybuty</th><th>Ostatni raport</th><th></th></tr></thead>
+              <tbody id="search-table"></tbody>
+            </table>
+          </div>
+          <div class="empty-state hidden" id="search-empty">Brak wyników wyszukiwania.</div>
+          <div class="search-actions">
+            <button class="button" id="search-export" disabled>Eksportuj wyniki do CSV</button>
+          </div>
+        </article>
+      </section>
+
+      <section id="drifts-section" class="page-section">
+        <div class="section-heading">
+          <div>
+            <h2>Drifty konfiguracji</h2>
+            <p>Atrybuty usług Windows wymagające zatwierdzenia remediacji</p>
+            <p class="subtle" id="advisory-status">Tryb doradczy: sprawdzanie...</p>
+          </div>
+          <div class="filters">
+            <input id="drifts-filter" type="search" placeholder="Filtruj endpoint, atrybut lub wartość...">
+            <button class="button secondary" id="drifts-refresh">Odśwież drifty</button>
+            <button class="button" id="drifts-export" disabled>Eksportuj CSV</button>
+          </div>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Endpoint</th><th>Atrybut</th><th>Zaobserwowano</th><th>Baseline</th><th>Status remediacji</th><th></th></tr></thead>
+              <tbody id="drifts-table"></tbody>
+            </table>
+          </div>
+          <div class="empty-state hidden" id="drifts-empty">Brak driftów wymagających remediacji.</div>
+        </article>
+      </section>
+
+      <section id="nodes-section" class="page-section">
+        <div class="section-heading">
+          <div>
+            <h2>Serwery</h2>
+            <p>Najnowszy raport każdego agenta</p>
+          </div>
+          <div class="filters">
+            <label>
+              <span class="sr-only">Wyszukaj serwer</span>
+              <input id="node-search" type="search" placeholder="Wyszukaj nazwę, system lub wersję...">
+            </label>
+            <label>
+              <span class="sr-only">Filtr statusu</span>
+              <select id="status-filter">
+                <option value="all">Wszystkie statusy</option>
+                <option value="failed">Failed</option>
+                <option value="unreported">Unreported</option>
+                <option value="healthy">Healthy</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Serwer</th>
+                  <th>Ostatni raport</th>
+                  <th>Agent</th>
+                  <th>Kontrole</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="nodes-table"></tbody>
+            </table>
+          </div>
+          <div class="empty-state hidden" id="nodes-empty">Brak serwerów spełniających filtr.</div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <dialog id="settings-dialog" class="detail-dialog settings-dialog" aria-labelledby="settings-dialog-title">
+    <div class="dialog-header">
+      <h2 id="settings-dialog-title">Ustawienia</h2>
+      <button class="icon-button" id="settings-close" type="button" aria-label="Zamknij ustawienia">×</button>
+    </div>
+    <div class="settings-layout">
+      <nav class="settings-navigation" id="settings-navigation" role="tablist"
+        aria-label="Sekcje ustawień" aria-orientation="vertical">
+        <button class="settings-tab" id="settings-access-tab" type="button" role="tab"
+          aria-selected="true" aria-controls="access-section" data-settings-target="access-section">
+          Zarządzanie dostępem
+        </button>
+      </nav>
+      <div class="settings-content">
+        <section id="access-section" class="settings-panel" role="tabpanel"
+          aria-labelledby="settings-access-tab" data-settings-panel tabindex="0">
+          <fieldset id="access-controls" class="access-controls" aria-labelledby="access-heading">
+            <div class="section-heading">
+              <div>
+                <h3 id="access-heading">Zarządzanie dostępem</h3>
+                <p>Role istniejących użytkowników domenowych. Zmiany są zapisywane w audycie.</p>
+              </div>
+              <button class="button secondary" id="access-refresh" type="button">Odśwież listę</button>
+            </div>
+            <form class="panel access-form" id="access-form">
+              <label>
+                <span>Użytkownik domenowy</span>
+                <input id="access-user-name" type="text" maxlength="255" placeholder="DOMENA\login" required>
+              </label>
+              <label>
+                <span>Rola</span>
+                <select id="access-role">
+                  <option value="User">User — tylko podgląd</option>
+                  <option value="Admin">Admin — pełne uprawnienia panelu</option>
+                </select>
+              </label>
+              <button class="button" type="submit">Dodaj dostęp</button>
+            </form>
+            <p class="subtle">Ostatni administrator nie może zostać usunięty ani zdegradowany.</p>
+            <p class="subtle" id="access-status" role="status" aria-live="polite"></p>
+            <div class="alert hidden" id="access-error" role="alert"></div>
+            <article class="panel table-panel">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Użytkownik</th><th>Rola</th><th>Ostatnia zmiana</th><th>Zmieniona przez</th><th></th></tr></thead>
+                  <tbody id="access-users-table"></tbody>
+                </table>
+              </div>
+              <div class="empty-state hidden" id="access-empty">Brak przypisanych użytkowników.</div>
+            </article>
+          </fieldset>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="node-dialog" class="detail-dialog">
+    <div class="dialog-header">
+      <div>
+        <span class="eyebrow">Szczegóły serwera</span>
+        <h2 id="dialog-title">—</h2>
+      </div>
+      <button class="icon-button" id="dialog-close" aria-label="Zamknij">×</button>
+    </div>
+    <div id="dialog-content" class="dialog-content"></div>
+  </dialog>
+
+  <dialog id="advisory-dialog" class="detail-dialog">
+    <div class="dialog-header">
+      <div>
+        <span class="eyebrow">Tryb doradczy AI</span>
+        <h2 id="advisory-dialog-title">—</h2>
+      </div>
+      <button class="icon-button" id="advisory-dialog-close" aria-label="Zamknij">×</button>
+    </div>
+    <div id="advisory-dialog-content" class="dialog-content"></div>
+  </dialog>
+
+  <script src="/dashboard/app.js?v=20261030-application-versions" defer></script>
+</body>
+</html>
