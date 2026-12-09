@@ -178,6 +178,15 @@ before choosing a read-only diagnostic.
 
 Endpoint details in the operator dashboard display the assigned policy,
 enforcement mode, observed value, baseline value, state, and proposed action.
+
+![Endpoint details and latest checks](screenshots/endpoint-details.png)
+
+*Endpoint details with current status and recent Windows Firewall observations.*
+
+![Observed endpoint attributes](screenshots/endpoint-attributes.png)
+
+*Attribute cards for endpoint state and installed software. Identifying network values are obscured.*
+
 Baseline attributes are grouped into **System i sieć**, **Agenty i usługi**,
 and **Aplikacje**. Application facts remain visible without a baseline; a fact
 already represented by a baseline row is not duplicated as an informational

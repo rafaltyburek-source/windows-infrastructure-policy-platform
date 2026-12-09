@@ -193,6 +193,9 @@ Approved commands are one-time and allow only service `Status` and
 `StartupType` values. It refreshes automatically every 30 seconds. All
 dashboard dates and times are displayed in the `Europe/Warsaw` time zone.
 
+See the [dashboard screenshots](docs/dashboard-screenshots.md) for sanitized
+portfolio views of the fleet overview, endpoint search, and access management.
+
 The browser title and sidebar branding are **ExampleOrg Central Policy Dashboard**.
 Baseline attributes are grouped into **System i sieć**, **Agenty i usługi**,
 and **Aplikacje**; latest application facts can also appear separately without
